@@ -1,0 +1,23 @@
+{
+  "name": "trench",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node test.mjs",
+    "build": "esbuild desktop/camera.js --bundle --format=esm --platform=browser --outfile=public/build/camera.js --log-level=warning",
+    "app": "npm run build && electron .",
+    "package": "node tools/package.mjs"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "^3.5.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "esbuild": "^0.28.2"
+  },
+  "main": "desktop/main.cjs",
+  "productName": "It Hears You"
+}

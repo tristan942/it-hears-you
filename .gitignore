@@ -1,0 +1,11 @@
+node_modules/
+public/build/
+release/
+art/raw/
+
+# never public: the Presage key, breathing readings and recordings
+presage-key.txt
+heart-test.json
+*.mp4
+*.log
+.env*

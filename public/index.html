@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1"><title>It Hears You</title>
+<script type="importmap">{"imports":{"three":"/lib/three/build/three.module.js","three/addons/":"/lib/three/examples/jsm/"}}</script>
+<style>
+:root{color-scheme:dark;--ink:#dfe6df;--dim:#97a59d;--warn:#f0a35a;--bad:#ff6a55}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 "Bahnschrift","DIN Alternate","Segoe UI",sans-serif;overflow:hidden}
+[data-screen][hidden]{display:none}.list{display:grid;gap:8px;width:min(300px,84vw)}.list button{text-align:left}select{font:inherit;color:var(--ink);background:#10171a;border:1px solid #5b675f;border-radius:3px;min-height:36px;padding:4px 10px}select:focus-visible{outline:3px solid var(--warn);outline-offset:3px}.set{display:grid;gap:4px 28px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));max-width:46rem}.set label.v{justify-content:space-between}h3{margin:10px 0 2px;font-size:1.05rem}.badges{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 24px}.badges .no{opacity:.45}.badges b{display:block;color:var(--ink)}#new b{color:var(--warn)}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.screen{position:fixed;inset:0;display:grid;place-content:safe center start;justify-items:start;gap:14px;padding:6vmin;overflow:auto;background:linear-gradient(90deg,#000d 0,#000a 55%,#0000)}
+.screen[hidden],#hud[hidden],#pause[hidden]{display:none}.screen>*{max-width:34rem}
+h1{font-size:clamp(2.4rem,7vw,5rem);line-height:.95;margin:0;font-weight:600;letter-spacing:-.02em;text-wrap:balance}h2{margin:0;font-size:2rem}p{margin:0;color:var(--dim)}p b{color:var(--ink);font-weight:600}
+button{font:inherit;font-weight:600;color:#0b0f0d;background:var(--ink);border:0;border-radius:3px;padding:12px 22px;min-height:44px;cursor:pointer;touch-action:manipulation}button:hover{background:#fff}button:disabled{opacity:.45;cursor:wait}button.quiet{background:#0008;color:var(--ink);box-shadow:inset 0 0 0 1px #7d8a82}button.quiet:hover{background:#25302b}.row{display:flex;flex-wrap:wrap;gap:10px}button[hidden],video[hidden]{display:none}
+#cam{background:#000c}#camNotes[hidden]{display:none}#cam img[hidden],#camLive[hidden]{display:none}#camPic{width:min(240px,80vw);height:auto;transform:scaleX(-1);border-radius:3px}#camLive{display:grid;gap:4px;align-content:start}#chest{width:240px;height:120px;background:#0d1416;border-radius:3px}#cam video{width:min(320px,80vw);aspect-ratio:16/9;object-fit:cover;transform:scaleX(-1);background:#000;border-radius:3px}#camState{color:var(--ink);min-height:3em;font-size:1.1rem}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--warn);outline-offset:3px}
+label{display:flex;gap:10px;align-items:center;min-height:32px;cursor:pointer}input{accent-color:var(--warn);width:18px;height:18px}input[type=range]{width:180px}
+kbd{font:inherit;color:var(--ink);border:1px solid #5b675f;border-radius:3px;padding:0 7px}
+ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;color:var(--dim)}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #000}
+#label{position:absolute;left:50%;top:56%;transform:translateX(-50%);text-align:center;min-width:240px}#bar{height:5px;background:#fff2;margin:8px auto 0;width:200px}#bar i{display:block;height:100%;background:var(--ink);transform-origin:left}
+#label.up{top:5%;font-size:1.15rem;width:min(760px,90vw)}#leave{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);color:var(--dim);font-size:.85rem}#leave[hidden],#dot[hidden]{display:none}#src.sim{color:var(--warn)}
+#dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fffa}
+#left{position:absolute;left:26px;bottom:22px;display:grid;gap:4px;font-variant-numeric:tabular-nums}#tasks{display:grid;gap:1px;font-size:.92rem;color:var(--dim)}#tasks .done{opacity:.45;text-decoration:line-through}
+#right{position:absolute;right:26px;bottom:22px;text-align:right;font-variant-numeric:tabular-nums}#right canvas{display:block}#bpm{font-size:1.5rem}
+#breath{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:260px;text-align:center}#breath .t{height:6px;background:#fff2;margin-top:6px}#breath i{display:block;height:100%;background:#9fd3d6;transform-origin:left}
+#sub{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);max-width:min(640px,88vw);text-align:center;font-size:1.15rem;text-wrap:balance}
+#sub:not(:empty){background:#0009;padding:5px 14px}.bad{color:var(--bad)!important}small{color:var(--dim);font-size:.82rem}
+#pipView{position:fixed;right:22px;top:22px;width:240px;aspect-ratio:16/9;transform:scaleX(-1);border-radius:3px;pointer-events:none}#pipView[hidden]{display:none}#fears{font-size:1.05rem}#fears:empty{display:none}
+#graph{width:min(640px,86vw);height:190px}
+</style></head><body>
+<canvas id="c" aria-label="View from the pilot seat of a broken submarine"></canvas>
+<div id="hud" hidden>
+  <div id="dot"></div><div id="label"><span id="lname"></span><div id="bar"><i></i></div></div><div id="leave" hidden>Right click or Q to let go</div>
+  <div id="sub" role="status"></div>
+  <div id="left"><div id="tasks"></div><div id="air"></div><div id="hull"></div></div>
+  <div id="breath"><span id="btext"></span><div class="t"><i></i></div></div>
+  <div id="right"><canvas id="ecg" width="220" height="64"></canvas><span id="bpm"></span> <small id="src"></small></div>
+</div>
+<img id="pipView" hidden alt="Your webcam picture">
+<main class="screen" id="menu">
+  <h1>It Hears You</h1>
+  <p>Your submarine is broken at the bottom of the Mariana Trench. Something out there can hear <b>your work</b>, <b>your breath</b> and <b>your heart</b>.</p>
+  <label class="v">Difficulty <select id="level"><option value="easy">Easy: more air, it hears less</option><option value="normal">Normal</option><option value="nightmare">Nightmare: less air, two hits</option></select></label>
+  <div class="list"><button id="play" disabled>Loading…</button><button class="quiet" data-go="how">How to play</button><button class="quiet" data-go="settings">Settings</button><button class="quiet" data-cam>Use my real heartbeat</button><button class="quiet" data-go="records">Records</button><button class="quiet" data-go="credits">Credits</button><button class="quiet" data-quit hidden>Quit to desktop</button></div>
+  <p>Contains jump scares, loud sounds and flashing lights. Best with headphones, in the dark.</p>
+</main>
+<div class="screen" id="how" hidden><h2>How to play</h2>
+  <p>Fix four systems, then start the engine, before the air runs out. Every mistake is loud.</p>
+  <p>When it comes to the window, stop working and hold your breath until it leaves. Your lungs last nine seconds. You can always breathe whenever you want.</p>
+  <ul><li><kbd>Mouse</kbd> or <kbd>Arrows</kbd> look around, or move your hand</li><li><kbd>Click</kbd> or <kbd>E</kbd> start a repair</li><li><kbd>Right click</kbd> or <kbd>Q</kbd> let go. Your progress is kept</li><li><kbd>Hold Space</kbd> hold your breath</li><li><kbd>Esc</kbd> pause</li></ul>
+  <p>Controller: sticks to look and move, <kbd>A</kbd> to repair, <kbd>B</kbd> to let go, hold <kbd>LT</kbd> to hold your breath, <kbd>Start</kbd> to pause.</p>
+  <button data-back>Back</button></div>
+<div class="screen" id="settings" hidden><h2>Settings</h2>
+  <div class="set"><div><h3>Picture</h3>
+    <label class="v">Graphics <select id="gfx"><option value="low">Fast</option><option value="mid">Balanced</option><option value="high">Best</option></select></label>
+    <label class="v">Brightness <input type="range" id="bright" min=".6" max="1.8" step=".05"></label>
+    <label><input type="checkbox" id="full"> Full screen</label>
+    <label><input type="checkbox" id="pip"> Show my webcam in the corner</label>
+    <label><input type="checkbox" id="hideFace"> Hide my face (blur my webcam picture)</label></div>
+  <div><h3>Sound and controls</h3>
+    <label class="v">Volume <input type="range" id="vol" min="0" max="1" step=".05"></label>
+    <label class="v">Look speed <input type="range" id="sens" min=".3" max="2.5" step=".1"></label>
+    <label><input type="checkbox" id="flip"> Flip up and down when looking</label></div>
+  <div><h3>Comfort</h3>
+    <label><input type="checkbox" id="noHold"> Never ask me to hold my breath</label>
+    <label><input type="checkbox" id="easy"> Simple repairs (hold a button)</label>
+    <label><input type="checkbox" id="calm"> Less flashing and shaking</label></div></div>
+  <p>Comfort changes to breath and repairs start with your next dive.</p><button data-back>Back</button></div>
+<div class="screen" id="records" hidden><h2>Records</h2><p id="rtext"></p><ul class="badges" id="badges"></ul><button data-back>Back</button></div>
+<div class="screen" id="credits" hidden><h2>Credits</h2>
+  <p>Made by Tristan Havel with Claude Code.</p><p>Props and surface textures from Poly Haven (CC0). Built with three.js (MIT) and Electron (MIT). The creature was sculpted in code and Blender.</p><p>Sounds are real recordings, slowed and layered: deep-sea hydrophones (NOAA), whales, alligators, bears, steel and glass. All are public domain or CC0, from Wikimedia Commons and OpenGameArt. The full list is in sounds/CREDITS.txt.</p><button data-back>Back</button></div>
+<div class="screen" id="pause" hidden><h2>Paused</h2><div class="list"><button id="resume">Keep going</button><button class="quiet" id="quit">Start over</button><button class="quiet" data-go="settings">Settings</button><button class="quiet" data-go="how">How to play</button><button class="quiet" data-cam>Webcam heartbeat</button><button class="quiet" data-menu>Main menu (ends this dive)</button></div></div>
+<div class="screen" id="end" hidden><h2 id="etitle"></h2><p id="etext"></p><p id="new"></p><canvas id="graph" width="1280" height="380"></canvas><p id="gtext"></p><p id="fears"></p><div class="row"><button id="again">Dive again</button><button class="quiet" data-menu>Main menu</button></div></div>
+<div class="screen" id="cam" hidden><h2>Play with your real heartbeat</h2>
+  <p>Your webcam can read your pulse and breathing from small changes in your face and chest. A faster heart makes the creature find you sooner. Holding your breath for real hides you.</p>
+  <ul id="camNotes"><li>The video is read on this computer by Presage's SmartSpectra kit. The game never records or saves it.</li>
+    <li>Presage's service checks your key over the internet. The kit's usage reports are switched off.</li>
+    <li>The creature also learns which scares raise your pulse, and uses them more. That and your heartbeat graph are gone when you close the game.</li>
+    <li>Your picture is blurred unless you turn off "Hide my face" in the settings. The pulse reading works the same either way.</li>
+    <li>Keep a lamp on your face while you play. If the camera loses you, the game counts you as calm.</li>
+    <li>Not a medical device. Skip this if holding your breath is unsafe for you, and breathe whenever you want.</li></ul>
+  <div class="row"><video id="camView" autoplay playsinline muted hidden aria-label="Your webcam picture"></video><img id="camPic" width="320" height="180" hidden alt="Your webcam picture"><div id="camLive" hidden><small>Chest movement</small><canvas id="chest" width="480" height="240"></canvas><span id="still"></span></div></div>
+  <p id="camState" role="status"></p>
+  <div class="row"><button id="camOn">I agree, turn on the camera</button><button id="camTest" hidden>Tune it to my breathing (1 minute)</button><button id="camOff" class="quiet" hidden>Turn the camera off</button><button class="quiet" id="camBack">Back</button></div></div>
+<script type="module" src="/main.js"></script></body></html>

@@ -1,0 +1,13 @@
+Every recording here is free to use, also commercially. They were cut, slowed, layered and levelled by tools/sounds.py.
+Checked on 15 December 2026 on the pages below.
+
+Public domain, from Wikimedia Commons
+  Bloop_real.ogg, Julia_sound.ogg, Upsweep 20x.ogg   deep-sea hydrophone recordings, NOAA
+  Humpback_whale_wheezeblow.ogg, Alligatorbellow1.ogg, WWII_submarine_dive_klaxon.ogg
+  https://commons.wikimedia.org/wiki/File:<name>
+
+CC0, from https://opengameart.org/content/<name>
+  big-scary-troll-sounds, monster-or-beast-sounds, bear-growls, ghost-breath, breathing-tired, heartbeat-single-sound,
+  100-cc0-metal-and-wood-sfx, 75-cc0-breaking-falling-hit-sfx, 68-workshop-sounds, metal-impact-sounds, metal-interactions,
+  tree-creaking, old-elevator-door, cave-in, muffled-distant-explosion, glass-break, bubble-sound-effects, sfx-circuit-breaker,
+  dripping-water-loop, steam-boiler-sound-loop, steam-release-sounds, underwater-or-space-engine-rumble

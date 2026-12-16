@@ -1,0 +1,9 @@
+// Makes a standalone Windows copy of the game in release/. Run: npm run package
+// It leaves out the webcam kit and any key: Presage has to agree before their kit is sold inside a game.
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), at = (...p) => path.join(root, ...p), out = at('release', 'It Hears You'), app = path.join(out, 'resources', 'app'), skip = /[\\/]public[\\/](build|camera|bots)/;
+fs.rmSync(out, { recursive: true, force: true }); fs.cpSync(at('node_modules/electron/dist'), out, { recursive: true }); fs.renameSync(path.join(out, 'electron.exe'), path.join(out, 'ItHearsYou.exe')); fs.rmSync(path.join(out, 'resources/default_app.asar'), { force: true });
+const three = 'node_modules/three/'; for (const f of ['serve.mjs', 'public', 'desktop/main.cjs', 'desktop/preload.cjs', three + 'package.json', three + 'LICENSE', three + 'build/three.module.js', three + 'build/three.core.js', three + 'examples/jsm/loaders', three + 'examples/jsm/postprocessing', three + 'examples/jsm/shaders', three + 'examples/jsm/environments', three + 'examples/jsm/utils', three + 'examples/jsm/math']) fs.cpSync(at(f), path.join(app, f), { recursive: true, filter: s => !skip.test(s) });
+const { name, productName, version, main } = JSON.parse(fs.readFileSync(at('package.json'))); fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ name, productName, version, type: 'module', main }));
+let bytes = 0; const bad = []; for (const f of fs.readdirSync(out, { recursive: true, withFileTypes: true })) { if (!f.isFile()) continue; const p = path.join(f.parentPath, f.name); bytes += fs.statSync(p).size; if (/presage|smartspectra/i.test(p)) bad.push(p); } if (bad.length) throw new Error('These must not ship: ' + bad);
+console.log(`${path.join(out, 'ItHearsYou.exe')}  ${(bytes / 1e6).toFixed(0)} MB`);
