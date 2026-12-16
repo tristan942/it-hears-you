@@ -4,7 +4,9 @@ A short horror game about staying calm. You are stuck in a broken submarine at t
 
 With a webcam, the heart and the breath are really yours. Without one, the game uses a simulated pulse and says so on screen.
 
-![The creature's eye at the window](art/screenshot-eye.jpg)
+[![The creature's eye at the window. Click to watch the demo](art/screenshot-eye.jpg)](https://youtu.be/XTQQJ_odBUc)
+
+[Watch the 2-minute demo](https://youtu.be/XTQQJ_odBUc), played with a real pulse and real held breaths.
 
 Made for the [Presage SmartSpectra SDK Challenge: Round Two](https://dev.to/challenges/presage-2026-12-09) on DEV.
 
